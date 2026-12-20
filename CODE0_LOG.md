@@ -14,3 +14,8 @@ Outcome: Kept current 400/404/500 handling for Step 3; noted 11000/payload-size 
 Task: Asked Code0 for extra edge-case tests for GET /api/logs
 Verified: Broke the filter logic on purpose and confirmed the tests failed, then restored it
 Outcome: Kept the 8 GET /api/logs tests (13 total passing) and escaped regex input before building queries
+
+## Entry 4
+Task: Asked Code0 to explain the fetch useEffect and AbortController in LogsPage
+Verified: Typed fast in search, saw earlier requests cancelled in the Network tab
+Outcome: Confirmed debounced queries abort stale requests and ignore AbortError in state updates
