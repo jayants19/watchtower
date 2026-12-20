@@ -8,7 +8,7 @@ const buildQuery = (params) => {
   return qs.toString();
 };
 
-const request = async (url, options) => {
+export const request = async (url, options) => {
   const res = await fetch(url, options);
   const body = await res.json().catch(() => ({}));
   if (!res.ok) {

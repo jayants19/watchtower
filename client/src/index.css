@@ -66,3 +66,25 @@ th { color: var(--muted); font-weight: 600; }
 
 .pagination { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; color: var(--muted); }
 .page-info { margin: 0 12px; }
+.tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+.tab {
+  background: transparent; color: var(--muted); border: 1px solid var(--border);
+  border-radius: 6px; padding: 8px 16px; cursor: pointer; font-weight: 600;
+}
+.tab.active { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+
+.dash-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.dash-head small { color: var(--muted); }
+
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.stat-card { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 16px; }
+.stat-card .label { color: var(--muted); font-size: 13px; }
+.stat-card .value { font-size: 28px; font-weight: 700; margin-top: 6px; }
+.stat-card.danger .value { color: #f87171; }
+
+.panel { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 16px; margin-bottom: 16px; }
+.panel h3 { margin: 0 0 12px; font-size: 15px; color: var(--muted); }
+.chart-box { height: 280px; }
+
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 800px) { .two-col { grid-template-columns: 1fr; } }
