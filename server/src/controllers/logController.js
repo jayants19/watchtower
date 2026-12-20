@@ -1,10 +1,18 @@
 const Log = require('../models/Log');
 const escapeRegex = require('../utils/escapeRegex');
-
+const { evaluateRulesForLog } = require('../services/alertService');
 const createLog = async (req, res, next) => {
   try {
     const { service, level, message, timestamp, metadata } = req.body;
     const log = await Log.create({ service, level, message, timestamp, metadata });
+
+    // Alerting must never make ingestion fail
+    try {
+      await evaluateRulesForLog(log);
+    } catch (alertErr) {
+      console.error('Alert evaluation failed:', alertErr.message);
+    }
+
     res.status(201).json({ status: 'success', data: log });
   } catch (err) {
     next(err);
