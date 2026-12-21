@@ -2,7 +2,8 @@ import { useCallback, useEffect, useState } from 'react';
 import DashboardPage from './pages/DashboardPage';
 import LogsPage from './pages/LogsPage';
 import AlertsPage from './pages/AlertsPage';
-import { fetchAlerts } from './api/alertsApi';
+import { fetchAlerts } from "./api/alertApi";
+
 import useSocketEvent from './hooks/useSocketEvent';
 import useConnectionStatus from './hooks/useConnectionStatus';
 

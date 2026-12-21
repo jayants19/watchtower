@@ -10,11 +10,15 @@ export default function AlertList({ alerts, loading, error, onAcknowledge }) {
       {alerts.map((a) => (
         <div key={a._id} className={`alert-item ${a.status}`}>
           <div className="alert-main">
-            <div className="alert-title">
+                        <div className="alert-title">
               <span className={`badge badge-${a.status}`}>{a.status}</span>
+              {a.type === 'anomaly' && (
+                <span className="badge badge-anomaly">anomaly · z {a.zScore}</span>
+              )}
               <strong>{a.ruleName}</strong>
               <span className="muted">{a.service}</span>
             </div>
+
             <div className="alert-message">{a.message}</div>
             <div className="muted small">
               Triggered {formatTime(a.triggeredAt)}

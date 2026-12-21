@@ -43,3 +43,7 @@ Outcome: Added `AlertList.test.jsx` covering empty state rendering, displaying o
 Task: Asked Code0 to explain the handler ref in useSocketEvent
 Verified: Removed the ref temporarily and observed listeners re-subscribing on every render; restored it
 Outcome: Storing the latest callback in a ref lets useSocketEvent keep a single Socket.io subscription across renders instead of tearing down and re-attaching on every render, while still calling the newest closure without stale-closure bugs.
+
+Task: Asked Code0 why the standard deviation needs a floor
+Verified: Removed MIN_STD, saw the zero-variance test fail with Infinity; restored it
+Outcome: A zero-variance baseline makes division by standard deviation return Infinity (or NaN), so flooring std with MIN_STD keeps z-scores finite and safe for comparisons and UI display.

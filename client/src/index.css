@@ -139,3 +139,4 @@ th { color: var(--muted); font-weight: 600; }
   width: 100%; margin-bottom: 12px; padding: 10px; cursor: pointer; font-weight: 600;
   background: #0c4a6e; color: #e0f2fe; border: 1px solid #0369a1; border-radius: 6px;
 }
+.badge-anomaly { background: #7e22ce; }
