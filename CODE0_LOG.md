@@ -34,3 +34,8 @@ Outcome: Kept the deduplicated connection warning and sent/failed counters in ge
 Task: Asked Code0 to review Dockerfiles and compose file for security and image size
 Verified: Checked image sizes with docker images; confirmed non-root user with docker compose exec server whoami
 Outcome: Kept the `node:20-alpine` server image, `npm ci --omit=dev` production install, `USER node` non-root execution, and `service_healthy` startup order unchanged after confirming they were already lean and secure; verified non-root runtime with `whoami` and image sizes with `docker images`.
+
+## Entry 8 — AlertList Component Tests (Step 11)
+Task: Asked Code0 for AlertList tests and explanations
+Verified: Broke the Acknowledge button condition on purpose; the new test failed; reverted and it passed
+Outcome: Added `AlertList.test.jsx` covering empty state rendering, displaying open alerts with the Acknowledge button (and triggering `onAcknowledge` on click), hiding the Acknowledge button for acknowledged alerts, and pagination/status badge display.
