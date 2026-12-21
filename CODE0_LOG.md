@@ -24,3 +24,8 @@ Outcome: Confirmed debounced queries abort stale requests and ignore AbortError 
 Task: Asked Code0 to review alertService.js for race conditions and edge cases
 Verified: Sent 10 simultaneous error logs and confirmed only one alert was created; all 36 tests pass
 Outcome: Kept the atomic cooldown/deduplication guard and window-boundary checks in alertService.js after confirming no duplicate alerts under concurrent writes; no further code changes required.
+
+## Entry 6 — Generator Failure Handling & Stream Recovery (Step 9)
+Task: Asked Code0 to review the generator's failure handling and suggest a delay option
+Verified: Stopped the server during stream; saw a single warning and correct sent/failed counts after restart
+Outcome: Kept the deduplicated connection warning and sent/failed counters in generate-logs.js; [added the delay option / left CLI flags unchanged].
