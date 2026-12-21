@@ -21,9 +21,10 @@ afterEach(async () => {
 });
 
 afterAll(async () => {
-  await mongoose.disconnect();
-  await mongo.stop();
+  await mongoose.disconnect().catch(() => {});
+  if (mongo) await mongo.stop();
 });
+
 
 // Adds `count` error logs into a 5-minute bucket (0 = the last 5 minutes)
 const addErrors = (service, bucket, count, now) =>
