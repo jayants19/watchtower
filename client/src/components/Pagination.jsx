@@ -1,9 +1,9 @@
-export default function Pagination({ pagination, onPageChange }) {
+export default function Pagination({ pagination, onPageChange, label = 'logs' }) {
   const { page, totalPages, total } = pagination;
 
   return (
     <div className="pagination">
-      <span>{total} logs</span>
+            <span>{total} {label}</span>
       <div>
         <button className="btn" disabled={page <= 1} onClick={() => onPageChange(page - 1)}>
           Prev

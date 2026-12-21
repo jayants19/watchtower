@@ -19,3 +19,8 @@ Outcome: Kept the 8 GET /api/logs tests (13 total passing) and escaped regex inp
 Task: Asked Code0 to explain the fetch useEffect and AbortController in LogsPage
 Verified: Typed fast in search, saw earlier requests cancelled in the Network tab
 Outcome: Confirmed debounced queries abort stale requests and ignore AbortError in state updates
+
+## Entry 5 — Alert Rules, Threshold Evaluation & Cooldown Review (Step 6/7)
+Task: Asked Code0 to review alertService.js for race conditions and edge cases
+Verified: Sent 10 simultaneous error logs and confirmed only one alert was created; all 36 tests pass
+Outcome: Kept the atomic cooldown/deduplication guard and window-boundary checks in alertService.js after confirming no duplicate alerts under concurrent writes; no further code changes required.
