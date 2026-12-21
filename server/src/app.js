@@ -10,8 +10,14 @@ const ruleRoutes = require('./routes/ruleRoutes');
 const alertRoutes = require('./routes/alertRoutes');
 
 app.use(helmet());
-app.use(cors());
-app.use(express.json());
+const allowedOrigins = (
+  process.env.CLIENT_URL || 'http://localhost:5173'
+).split(',');
+
+app.use(cors({
+  origin: allowedOrigins,
+}));
+app.use(express.json({ limit: '100kb' }));
 app.use('/api/stats', statsRoutes);
 if (process.env.NODE_ENV !== 'test') app.use(morgan('dev'));
 

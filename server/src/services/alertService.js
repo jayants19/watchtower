@@ -35,11 +35,14 @@ const evaluateRule = async (rule, service) => {
 
   // 2. Count matching logs inside the rule's time window
   const windowStart = new Date(now - rule.windowMinutes * MINUTE);
-  const count = await Log.countDocuments({
-    service,
-    level: { $in: rule.levels },
-    timestamp: { $gte: windowStart },
-  });
+const count = await Log.countDocuments({
+  service,
+  level: { $in: rule.levels },
+  timestamp: {
+    $gte: windowStart,
+    $lte: new Date(now),
+  },
+});
   if (count < rule.threshold) return null;
 
    // 3. Threshold reached: record the alert and push it to open dashboards
