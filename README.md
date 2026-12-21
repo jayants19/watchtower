@@ -1,6 +1,6 @@
 # Watchtower
 
-![CI](https://github.com/jayants/watchtower/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/jayants19/watchtower/actions/workflows/ci.yml/badge.svg)
 
 **A lightweight log aggregator with live dashboards and anomaly alerting, built with the MERN stack.**
 Apps send logs to one API; Watchtower stores them, shows them live, and raises an alert when a service starts behaving unusually.
@@ -51,7 +51,6 @@ flowchart LR
   S -->|evaluate rules| R[Alert service]
   T[Anomaly detector, every 15s] --> M
   R --> M
-  T --> M
   S -. log:new / alert:new .-> W[Socket.io]
   W -. push .-> C[React dashboard]
   C -->|REST: logs, stats, rules, alerts| S
@@ -84,7 +83,7 @@ watchtower/
 Requires Docker Desktop.
 
 ```bash
-git clone https://github.com/jayants/watchtower.git
+git clone https://github.com/jayants19/watchtower.git
 cd watchtower
 docker compose up --build
 ```
@@ -94,7 +93,7 @@ docker compose up --build
 Requires Node.js 20+ and a MongoDB instance (local or Atlas).
 
 ```bash
-git clone https://github.com/jayants/watchtower.git
+git clone https://github.com/jayants19/watchtower.git
 cd watchtower
 
 cd server
@@ -134,8 +133,8 @@ node scripts/generate-logs.js burst --service payment-api --count 10   # error b
 ## Tests
 
 ```bash
-cd server && npm test     # TODO_N API and service tests (in-memory MongoDB)
-cd client && npm test     # TODO_N component tests
+cd server && npm test     # API and service tests (in-memory MongoDB)
+cd client && npm test     # component and API-helper tests
 ```
 
 Both suites run in GitHub Actions on every push.
@@ -157,23 +156,34 @@ Socket events: `log:new`, `alert:new`, `alert:updated`.
 
 ## AI development experience (Code0)
 
-I used the Code0 VS Code extension throughout development for codebase understanding, code review, debugging help and test ideas. My rule was to treat every suggestion as a draft: I read it, ran it, and tried to break it before keeping it.
+I used the Code0 VS Code extension for codebase understanding, code review, test ideas and debugging checks. I treated every suggestion as a draft: I read it, ran it, and tried to break it before keeping it. The full log is in [CODE0_LOG.md](CODE0_LOG.md).
 
 ### Code0 tasks
 
-TODO: copy 4-5 entries from CODE0_LOG.md. Use this shape for each:
+**1. Reviewing the alert service for race conditions**
+- **How Code0 helped:** reviewed `alertService.js` for race conditions and edge cases.
+- **What I verified myself:** sent 10 simultaneous error logs and confirmed only one alert was created; all tests passed.
+- **Outcome:** kept the per-rule serialization, cooldown check and window-boundary logic. It protects a single server process only, so multi-instance safety is listed under known limitations.
 
-**1. TODO short title**
-- **How Code0 helped:** TODO
-- **What I verified myself:** TODO (what I ran, tested or broke on purpose)
-- **Outcome:** TODO (what I kept or changed)
+**2. Understanding why the z-score needs a standard-deviation floor**
+- **How Code0 helped:** explained why a zero-variance baseline breaks the z-score.
+- **What I verified myself:** removed `MIN_STD` and saw the zero-variance test fail with `Infinity`, then restored it.
+- **Outcome:** the floor keeps scores finite, so anomaly alerts and the UI stay safe.
 
-**2. TODO**
-- **How Code0 helped:** TODO
-- **What I verified myself:** TODO
-- **Outcome:** TODO
+**3. Edge-case tests for `GET /api/logs`**
+- **How Code0 helped:** suggested extra edge cases for filters, search and pagination.
+- **What I verified myself:** broke the filter logic on purpose and confirmed the tests failed, then restored it.
+- **Outcome:** kept 8 tests for the endpoint, and escaped regex input before building search queries.
 
-(Add entries 3 to 5 the same way.)
+**4. Component tests for `AlertList` (mutation check)**
+- **How Code0 helped:** proposed tests for the alert list and explained what each proves.
+- **What I verified myself:** removed the Acknowledge-button condition on purpose; the new test failed; I reverted it and it passed.
+- **Outcome:** added `AlertList.test.jsx` covering the empty state, the Acknowledge button on open alerts, and no button on acknowledged alerts.
+
+**5. Reviewing the Dockerfiles and Compose file**
+- **How Code0 helped:** reviewed security and image size.
+- **What I verified myself:** checked image sizes with `docker images` and confirmed the non-root user with `docker compose exec server whoami`.
+- **Outcome:** kept the Alpine base image, production-only install, non-root user and health-check startup order, since they were already lean.
 
 ## Why not Grafana, Splunk or Datadog?
 
