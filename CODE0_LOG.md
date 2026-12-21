@@ -1,49 +1,30 @@
-# Code0 Usage Log
+## AI development experience (Code0)
 
-## Entry 1
-Task: Explain the structure of server/src/app.js and server/src/server.js
-Verified: Checked the explanation against app.js and server.js, confirmed MongoDB connected, and verified http://localhost:5000/api/health returned {"status":"ok"}
-Outcome: Initial Express backend and MongoDB Atlas connection verified
+I used the Code0 VS Code extension for codebase understanding, code review, test ideas and debugging checks. I treated every suggestion as a draft: I read it, ran it, and tried to break it before keeping it. The full log is in [CODE0_LOG.md](CODE0_LOG.md).
 
-## Entry 2
-Task: Asked Code0 to review errorHandler.js for missed edge cases
-Verified: Sent malformed JSON, bad level and unknown route with curl; ran npm test
-Outcome: Kept current 400/404/500 handling for Step 3; noted 11000/payload-size checks for later hardening
+### Code0 tasks
 
-## Entry 3
-Task: Asked Code0 for extra edge-case tests for GET /api/logs
-Verified: Broke the filter logic on purpose and confirmed the tests failed, then restored it
-Outcome: Kept the 8 GET /api/logs tests (13 total passing) and escaped regex input before building queries
+**1. Reviewing the alert service for race conditions**
+- **How Code0 helped:** reviewed `alertService.js` for race conditions and edge cases.
+- **What I verified myself:** sent 10 simultaneous error logs and confirmed only one alert was created; all tests passed.
+- **Outcome:** kept the per-rule serialization, cooldown check and window-boundary logic. It protects a single server process only, so multi-instance safety is listed under known limitations.
 
-## Entry 4
-Task: Asked Code0 to explain the fetch useEffect and AbortController in LogsPage
-Verified: Typed fast in search, saw earlier requests cancelled in the Network tab
-Outcome: Confirmed debounced queries abort stale requests and ignore AbortError in state updates
+**2. Understanding why the z-score needs a standard-deviation floor**
+- **How Code0 helped:** explained why a zero-variance baseline breaks the z-score.
+- **What I verified myself:** removed `MIN_STD` and saw the zero-variance test fail with `Infinity`, then restored it.
+- **Outcome:** the floor keeps scores finite, so anomaly alerts and the UI stay safe.
 
-## Entry 5 — Alert Rules, Threshold Evaluation & Cooldown Review (Step 6/7)
-Task: Asked Code0 to review alertService.js for race conditions and edge cases
-Verified: Sent 10 simultaneous error logs and confirmed only one alert was created; all 36 tests pass
-Outcome: Kept the atomic cooldown/deduplication guard and window-boundary checks in alertService.js after confirming no duplicate alerts under concurrent writes; no further code changes required.
+**3. Edge-case tests for `GET /api/logs`**
+- **How Code0 helped:** suggested extra edge cases for filters, search and pagination.
+- **What I verified myself:** broke the filter logic on purpose and confirmed the tests failed, then restored it.
+- **Outcome:** kept 8 tests for the endpoint, and escaped regex input before building search queries.
 
-## Entry 6 — Generator Failure Handling & Stream Recovery (Step 9)
-Task: Asked Code0 to review the generator's failure handling and suggest a delay option
-Verified: Stopped the server during stream; saw a single warning and correct sent/failed counts after restart
-Outcome: Kept the deduplicated connection warning and sent/failed counters in generate-logs.js; [added the delay option / left CLI flags unchanged].
+**4. Component tests for `AlertList` (mutation check)**
+- **How Code0 helped:** proposed tests for the alert list and explained what each proves.
+- **What I verified myself:** removed the Acknowledge-button condition on purpose; the new test failed; I reverted it and it passed.
+- **Outcome:** added `AlertList.test.jsx` (TODO: list only the tests that really exist in the file).
 
-## Entry 7 — Dockerfiles & Compose Security/Size Review (Step 10)
-Task: Asked Code0 to review Dockerfiles and compose file for security and image size
-Verified: Checked image sizes with docker images; confirmed non-root user with docker compose exec server whoami
-Outcome: Kept the `node:20-alpine` server image, `npm ci --omit=dev` production install, `USER node` non-root execution, and `service_healthy` startup order unchanged after confirming they were already lean and secure; verified non-root runtime with `whoami` and image sizes with `docker images`.
-
-## Entry 8 — AlertList Component Tests (Step 11)
-Task: Asked Code0 for AlertList tests and explanations
-Verified: Broke the Acknowledge button condition on purpose; the new test failed; reverted and it passed
-Outcome: Added `AlertList.test.jsx` covering empty state rendering, displaying open alerts with the Acknowledge button (and triggering `onAcknowledge` on click), hiding the Acknowledge button for acknowledged alerts, and pagination/status badge display.
-
-Task: Asked Code0 to explain the handler ref in useSocketEvent
-Verified: Removed the ref temporarily and observed listeners re-subscribing on every render; restored it
-Outcome: Storing the latest callback in a ref lets useSocketEvent keep a single Socket.io subscription across renders instead of tearing down and re-attaching on every render, while still calling the newest closure without stale-closure bugs.
-
-Task: Asked Code0 why the standard deviation needs a floor
-Verified: Removed MIN_STD, saw the zero-variance test fail with Infinity; restored it
-Outcome: A zero-variance baseline makes division by standard deviation return Infinity (or NaN), so flooring std with MIN_STD keeps z-scores finite and safe for comparisons and UI display.
+**5. Reviewing the Dockerfiles and Compose file**
+- **How Code0 helped:** reviewed security and image size.
+- **What I verified myself:** checked image sizes with `docker images` and confirmed the non-root user with `docker compose exec server whoami`.
+- **Outcome:** kept the Alpine base image, production-only install, non-root user and health-check startup order, since they were already lean.
