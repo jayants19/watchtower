@@ -29,3 +29,8 @@ Outcome: Kept the atomic cooldown/deduplication guard and window-boundary checks
 Task: Asked Code0 to review the generator's failure handling and suggest a delay option
 Verified: Stopped the server during stream; saw a single warning and correct sent/failed counts after restart
 Outcome: Kept the deduplicated connection warning and sent/failed counters in generate-logs.js; [added the delay option / left CLI flags unchanged].
+
+## Entry 7 — Dockerfiles & Compose Security/Size Review (Step 10)
+Task: Asked Code0 to review Dockerfiles and compose file for security and image size
+Verified: Checked image sizes with docker images; confirmed non-root user with docker compose exec server whoami
+Outcome: Kept the `node:20-alpine` server image, `npm ci --omit=dev` production install, `USER node` non-root execution, and `service_healthy` startup order unchanged after confirming they were already lean and secure; verified non-root runtime with `whoami` and image sizes with `docker images`.
