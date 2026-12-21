@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { fetchLogs, fetchServices } from '../api/logsApi';
 import useDebounce from '../hooks/useDebounce';
+import useSocketEvent from '../hooks/useSocketEvent';
 import FilterBar from '../components/FilterBar';
 import LogTable from '../components/LogTable';
 import Pagination from '../components/Pagination';
@@ -17,8 +18,11 @@ export default function LogsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [reloadKey, setReloadKey] = useState(0);
+  const [newCount, setNewCount] = useState(0);
 
   const debouncedQ = useDebounce(filters.q, 400);
+
+  useSocketEvent('log:new', () => setNewCount((c) => c + 1));
 
   const handleFilterChange = (patch) => {
     setFilters((prev) => ({ ...prev, ...patch }));
@@ -35,6 +39,7 @@ export default function LogsPage() {
     const controller = new AbortController();
     setLoading(true);
     setError('');
+    setNewCount(0);
 
     fetchLogs(
       {
@@ -72,6 +77,15 @@ export default function LogsPage() {
         onReset={() => { setFilters(INITIAL_FILTERS); setPage(1); }}
         onRefresh={() => setReloadKey((k) => k + 1)}
       />
+      {newCount > 0 && (
+        <button
+          type="button"
+          className="new-banner"
+          onClick={() => { setPage(1); setReloadKey((k) => k + 1); }}
+        >
+          {newCount} new {newCount === 1 ? 'log' : 'logs'} arrived. Click to load
+        </button>
+      )}
       <LogTable logs={logs} loading={loading} error={error} />
       <Pagination pagination={pagination} onPageChange={setPage} />
     </section>

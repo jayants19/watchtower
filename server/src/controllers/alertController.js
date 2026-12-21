@@ -1,5 +1,5 @@
 const Alert = require('../models/Alert');
-
+const { emit } = require('../socket');
 const listAlerts = async (req, res, next) => {
   try {
     const { status } = req.query;
@@ -34,10 +34,11 @@ const acknowledgeAlert = async (req, res, next) => {
     if (!alert) return res.status(404).json({ status: 'fail', message: 'Alert not found' });
 
     // Idempotent: acknowledging twice is harmless
-    if (alert.status === 'open') {
+        if (alert.status === 'open') {
       alert.status = 'acknowledged';
       alert.acknowledgedAt = new Date();
       await alert.save();
+      emit('alert:updated', { _id: alert._id, status: alert.status });
     }
     res.json({ status: 'success', data: alert });
   } catch (err) {

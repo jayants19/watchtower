@@ -123,3 +123,19 @@ th { color: var(--muted); font-weight: 600; }
   border-radius: 6px; padding: 8px 10px; font-size: 13px; margin-bottom: 10px;
 }
 .muted-row { opacity: 0.5; }
+.header-row { display: flex; align-items: center; justify-content: space-between; }
+.live-pill {
+  font-size: 12px; font-weight: 700; padding: 4px 10px;
+  border-radius: 999px; border: 1px solid var(--border);
+}
+.live-pill::before {
+  content: ''; display: inline-block; width: 8px; height: 8px;
+  border-radius: 50%; margin-right: 6px; background: #64748b;
+}
+.live-pill.on::before { background: #22c55e; }
+.live-pill.off::before { background: #f59e0b; }
+
+.new-banner {
+  width: 100%; margin-bottom: 12px; padding: 10px; cursor: pointer; font-weight: 600;
+  background: #0c4a6e; color: #e0f2fe; border: 1px solid #0369a1; border-radius: 6px;
+}

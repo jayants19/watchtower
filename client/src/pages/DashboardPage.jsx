@@ -1,5 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { fetchStats } from '../api/statsApi';
+import useSocketEvent from '../hooks/useSocketEvent';
+import useThrottledCallback from '../hooks/useThrottledCallback';
 import StatCard from '../components/StatCard';
 import ErrorsChart from '../components/ErrorsChart';
 import LevelChart from '../components/LevelChart';
@@ -11,37 +13,41 @@ const RANGES = [
   { label: 'Last 24 hours', hours: 24 },
   { label: 'Last 7 days', hours: 168 },
 ];
-const REFRESH_MS = 10000;
+const SAFETY_REFRESH_MS = 60000;
 
 export default function DashboardPage() {
   const [hours, setHours] = useState(24);
   const [stats, setStats] = useState(null);
   const [error, setError] = useState('');
+  const controllerRef = useRef(null);
+
+  const load = useCallback(async () => {
+    controllerRef.current?.abort();
+    const controller = new AbortController();
+    controllerRef.current = controller;
+    try {
+      const data = await fetchStats(hours, controller.signal);
+      setStats(data);
+      setError('');
+    } catch (err) {
+      if (err.name !== 'AbortError') setError(err.message);
+    }
+  }, [hours]);
 
   useEffect(() => {
-    let controller;
-
-    const load = async () => {
-      controller?.abort();
-      controller = new AbortController();
-      try {
-        const data = await fetchStats(hours, controller.signal);
-        setStats(data);
-        setError('');
-      } catch (err) {
-        if (err.name !== 'AbortError') setError(err.message);
-      }
-    };
-
     setStats(null);
     load();
-    const timer = setInterval(load, REFRESH_MS);
-
+    const timer = setInterval(load, SAFETY_REFRESH_MS);
     return () => {
       clearInterval(timer);
-      controller?.abort();
+      controllerRef.current?.abort();
     };
-  }, [hours]);
+  }, [load]);
+
+  // Live updates: at most one refetch per second, and a refetch after reconnecting
+  const throttledLoad = useThrottledCallback(load, 1000);
+  useSocketEvent('log:new', throttledLoad);
+  useSocketEvent('connect', load);
 
   return (
     <section>
@@ -51,7 +57,7 @@ export default function DashboardPage() {
             <option key={r.hours} value={r.hours}>{r.label}</option>
           ))}
         </select>
-        <small>Auto-refreshes every 10 seconds</small>
+        <small>Updates live as logs arrive</small>
       </div>
 
       {error && !stats && <div className="state state-error">Error: {error}</div>}

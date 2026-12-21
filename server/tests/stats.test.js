@@ -1,3 +1,4 @@
+const os = require('node:os');
 const mongoose = require('mongoose');
 const request = require('supertest');
 const { MongoMemoryServer } = require('mongodb-memory-server');
@@ -10,9 +11,10 @@ let mongo;
 
 beforeAll(async () => {
   mongo = await MongoMemoryServer.create();
-  await mongoose.connect(mongo.getUri());
+  await mongoose.connect(mongo.getUri(), {
+    runtimeAdapters: { os },
+  });
 });
-
 afterEach(async () => {
   await Log.deleteMany({});
 });

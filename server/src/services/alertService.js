@@ -1,6 +1,7 @@
 const AlertRule = require('../models/AlertRule');
 const Alert = require('../models/Alert');
 const Log = require('../models/Log');
+const { emit } = require('../socket');
 
 const MINUTE = 60 * 1000;
 
@@ -41,8 +42,8 @@ const evaluateRule = async (rule, service) => {
   });
   if (count < rule.threshold) return null;
 
-  // 3. Threshold reached: record the alert
-  return Alert.create({
+   // 3. Threshold reached: record the alert and push it to open dashboards
+  const alert = await Alert.create({
     rule: rule._id,
     ruleName: rule.name,
     service,
@@ -52,6 +53,8 @@ const evaluateRule = async (rule, service) => {
     windowMinutes: rule.windowMinutes,
     message: `${service}: ${count} ${rule.levels.join('/')} logs in the last ${rule.windowMinutes} min (threshold ${rule.threshold})`,
   });
+  emit('alert:new', alert);
+  return alert;
 };
 
 const evaluateRulesForLog = async (log) => {

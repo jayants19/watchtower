@@ -7,8 +7,8 @@ import AlertList from '../components/AlertList';
 import Pagination from '../components/Pagination';
 import RuleForm from '../components/RuleForm';
 import RuleList from '../components/RuleList';
-
-const REFRESH_MS = 10000;
+import useSocketEvent from '../hooks/useSocketEvent';
+const REFRESH_MS = 60000;
 
 export default function AlertsPage({ onOpenCountChange }) {
   const [status, setStatus] = useState('open');
@@ -22,6 +22,10 @@ export default function AlertsPage({ onOpenCountChange }) {
   const [rules, setRules] = useState([]);
   const [rulesError, setRulesError] = useState('');
   const [services, setServices] = useState([]);
+
+    // New or acknowledged alerts (from this or any other browser tab) refresh the list instantly
+  useSocketEvent('alert:new', () => setReloadKey((k) => k + 1));
+  useSocketEvent('alert:updated', () => setReloadKey((k) => k + 1));
 
   // Alerts: load now, then poll every 10 seconds
   useEffect(() => {

@@ -39,3 +39,7 @@ Outcome: Kept the `node:20-alpine` server image, `npm ci --omit=dev` production 
 Task: Asked Code0 for AlertList tests and explanations
 Verified: Broke the Acknowledge button condition on purpose; the new test failed; reverted and it passed
 Outcome: Added `AlertList.test.jsx` covering empty state rendering, displaying open alerts with the Acknowledge button (and triggering `onAcknowledge` on click), hiding the Acknowledge button for acknowledged alerts, and pagination/status badge display.
+
+Task: Asked Code0 to explain the handler ref in useSocketEvent
+Verified: Removed the ref temporarily and observed listeners re-subscribing on every render; restored it
+Outcome: Storing the latest callback in a ref lets useSocketEvent keep a single Socket.io subscription across renders instead of tearing down and re-attaching on every render, while still calling the newest closure without stale-closure bugs.

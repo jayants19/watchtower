@@ -1,35 +1,43 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import DashboardPage from './pages/DashboardPage';
 import LogsPage from './pages/LogsPage';
 import AlertsPage from './pages/AlertsPage';
+import { fetchAlerts } from './api/alertsApi';
+import useSocketEvent from './hooks/useSocketEvent';
+import useConnectionStatus from './hooks/useConnectionStatus';
 
 const TABS = ['Dashboard', 'Logs', 'Alerts'];
 
 export default function App() {
   const [tab, setTab] = useState('Dashboard');
   const [openCount, setOpenCount] = useState(0);
+  const connected = useConnectionStatus();
 
-  const loadOpenCount = async () => {
-    try {
-      const res = await fetch('/api/alerts');
-      if (!res.ok) return;
-      const json = await res.json();
-      setOpenCount(json.openCount ?? json.data?.openCount ?? 0);
-    } catch {
-      // Ignore polling errors while backend is restarting
-    }
-  };
+  const refreshOpenCount = useCallback(() => {
+    fetchAlerts({ status: 'open', limit: 1 })
+      .then((res) => setOpenCount(res.openCount))
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
-    loadOpenCount();
-    const id = setInterval(loadOpenCount, 10000);
-    return () => clearInterval(id);
-  }, []);
+    refreshOpenCount();
+    const timer = setInterval(refreshOpenCount, 60000); // safety net only
+    return () => clearInterval(timer);
+  }, [refreshOpenCount]);
+
+  useSocketEvent('alert:new', refreshOpenCount);
+  useSocketEvent('alert:updated', refreshOpenCount);
+  useSocketEvent('connect', refreshOpenCount);
 
   return (
     <div className="app">
       <header className="app-header">
-        <h1>Watchtower</h1>
+        <div className="header-row">
+          <h1>Watchtower</h1>
+          <span className={`live-pill ${connected ? 'on' : 'off'}`}>
+            {connected ? 'Live' : 'Reconnecting...'}
+          </span>
+        </div>
         <p>Log aggregation and anomaly alerting</p>
       </header>
 
@@ -41,11 +49,7 @@ export default function App() {
             onClick={() => setTab(t)}
           >
             {t}
-            {t === 'Alerts' && openCount > 0 && (
-              <span className="badge badge-error" style={{ marginLeft: '6px' }}>
-                {openCount}
-              </span>
-            )}
+            {t === 'Alerts' && openCount > 0 && <span className="tab-badge">{openCount}</span>}
           </button>
         ))}
       </nav>
@@ -53,13 +57,7 @@ export default function App() {
       <main>
         {tab === 'Dashboard' && <DashboardPage />}
         {tab === 'Logs' && <LogsPage />}
-        {tab === 'Alerts' && (
-  <AlertsPage
-    onOpenCountChange={loadOpenCount}
-    onAlertChange={loadOpenCount}
-  />
-)}
-
+        {tab === 'Alerts' && <AlertsPage onOpenCountChange={setOpenCount} />}
       </main>
     </div>
   );

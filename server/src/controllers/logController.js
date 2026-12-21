@@ -1,10 +1,14 @@
 const Log = require('../models/Log');
+const { emit } = require('../socket');
 const escapeRegex = require('../utils/escapeRegex');
 const { evaluateRulesForLog } = require('../services/alertService');
 const createLog = async (req, res, next) => {
   try {
     const { service, level, message, timestamp, metadata } = req.body;
     const log = await Log.create({ service, level, message, timestamp, metadata });
+
+    // Light-weight push so open dashboards update instantly
+    emit('log:new', { _id: log._id, service: log.service, level: log.level, timestamp: log.timestamp });
 
     // Alerting must never make ingestion fail
     try {
